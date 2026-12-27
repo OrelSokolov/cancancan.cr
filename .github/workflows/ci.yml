@@ -23,7 +23,7 @@ jobs:
       CANCANCAN_TEST_URL: postgres://postgres:postgres@localhost:5432/crails_cancancan_test
     steps:
       - uses: actions/checkout@v4
-      - uses: crystal-lang/install-crystal@v7
+      - uses: crystal-lang/install-crystal@v1.10.0
         with:
           crystal: latest
       - uses: ikalnytskyi/action-setup-postgres@v4
@@ -31,7 +31,7 @@ jobs:
       - name: Set up test database
         shell: bash
         run: |
-          psql "${{ steps.postgres.outputs.connection-string }}" -c "CREATE DATABASE crails_cancancan_test"
+          psql "${{ steps.postgres.outputs.connection-uri }}" -c "CREATE DATABASE crails_cancancan_test"
           psql "$CANCANCAN_TEST_URL" -c "
             CREATE TABLE articles (
               id bigserial PRIMARY KEY,
