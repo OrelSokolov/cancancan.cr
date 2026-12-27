@@ -1,5 +1,7 @@
 # cancancan.cr
 
+[![CI](https://github.com/OrelSokolov/cancancan.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/cancancan.cr/actions/workflows/ci.yml)
+
 A 1:1 Crystal port of **CanCanCan 3.6.1** authorization on top of
 `active_record.cr`. Namespace `CanCan` mirrors the gem; abilities,
 rules, SQL-scope extraction (`accessible_by`) and controller

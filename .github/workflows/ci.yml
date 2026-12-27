@@ -1,0 +1,53 @@
+# Full spec suite per OS (ubuntu / macos / windows). Requires a
+# PostgreSQL with the articles/comments tables from db/schema.yml; the
+# spec connects via CANCANCAN_TEST_URL (unix-socket default is
+# overridden on every runner).
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  spec:
+    name: crystal spec (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      CANCANCAN_TEST_URL: postgres://postgres:postgres@localhost:5432/crails_cancancan_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v7
+        with:
+          crystal: latest
+      - uses: ikalnytskyi/action-setup-postgres@v4
+        id: postgres
+      - name: Set up test database
+        shell: bash
+        run: |
+          psql "${{ steps.postgres.outputs.connection-string }}" -c "CREATE DATABASE crails_cancancan_test"
+          psql "$CANCANCAN_TEST_URL" -c "
+            CREATE TABLE articles (
+              id bigserial PRIMARY KEY,
+              title varchar,
+              published boolean NOT NULL DEFAULT false,
+              priority bigint NOT NULL DEFAULT 0,
+              user_id bigint,
+              created_at timestamp,
+              updated_at timestamp
+            );
+            CREATE TABLE comments (
+              id bigserial PRIMARY KEY,
+              article_id bigint,
+              body varchar
+            );"
+      - run: shards install
+        shell: bash
+      - run: crystal spec --error-trace
+        shell: bash
