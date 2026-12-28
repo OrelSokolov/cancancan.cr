@@ -47,6 +47,22 @@ jobs:
               article_id bigint,
               body varchar
             );"
+      # active_record_cr 0.1.34+ requires the sqlite3 shard (C bindings)
+      # unconditionally, so the spec binary links the system SQLite: the
+      # dev/import library at link time, the DLL at run time. macOS
+      # runners already ship the SDK's libsqlite3; crystal-pg is pure
+      # Crystal, so no libpq is needed on any OS.
+      - name: "Linux: install sqlite3 dev library"
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libsqlite3-dev
+      - name: "Windows: vcpkg sqlite3 (import lib + dll)"
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          vcpkg install "sqlite3:x64-windows"
+          $root = Split-Path -Parent (Get-Command vcpkg.exe).Source
+          "LIB=$root\installed\x64-windows\lib" >> $env:GITHUB_ENV
+          "$root\installed\x64-windows\bin" >> $env:GITHUB_PATH
       - run: shards install
         shell: bash
       - run: crystal spec --error-trace
