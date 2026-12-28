@@ -26,7 +26,10 @@ jobs:
       - uses: crystal-lang/install-crystal@v1.10.0
         with:
           crystal: latest
-      - uses: ikalnytskyi/action-setup-postgres@v4
+      # v9 installs the server per OS itself (apt / choco / brew): v4's
+      # macOS path never installed PostgreSQL and died at `initdb: command
+      # not found`.
+      - uses: ikalnytskyi/action-setup-postgres@v9
         id: postgres
       - name: Set up test database
         shell: bash
