@@ -10,7 +10,7 @@ shards:
 
   active_record_cr:
     git: https://github.com/orelsokolov/active_record.cr.git
-    version: 0.1.34
+    version: 0.2.2
 
   active_support_cr:
     git: https://github.com/orelsokolov/active_support.cr.git
