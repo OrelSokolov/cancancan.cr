@@ -356,8 +356,13 @@ module CanCan
           if attr.any?
             attr.any? { |el| matches_conditions_hash?(el, value) }
           else
-            # nil-valued children express "no children at all"
-            !value.values.empty? && value.values.all?(&.nil?)
+            # nil-valued children express "no children at all". Без
+            # Hash#values: его Array(V) с рекурсивным алиасом CondVal
+            # (V содержит Hash(String, CondVal)) не инстанцируется
+            # («must return Array(CondVal)») — считаем вручную.
+            all_nil = true
+            value.each_value { |v| all_nil = false unless v.nil? }
+            !value.empty? && all_nil
           end
         when ActiveRecord::Base
           matches_conditions_hash?(attr, value)
